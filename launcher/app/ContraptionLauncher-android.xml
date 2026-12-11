@@ -17,8 +17,8 @@
 <application xmlns="http://ns.adobe.com/air/application/51.0">
 
 	<id>local.fclauncher.FantasticContraption1</id>
-	<versionNumber>3.3.0</versionNumber>
-	<versionLabel>0.6</versionLabel>
+	<versionNumber>4.0.0</versionNumber>
+	<versionLabel>1.0</versionLabel>
 	<supportedProfiles>mobileDevice</supportedProfiles>
 	<filename>ContraptionLauncher</filename>
 	<name>Contraption Launcher</name>
