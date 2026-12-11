@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Android app descriptor for the Contraption Launcher (one app for both games).
+
+  Contains no game files: the player imports their own Steam copy on first run.
+    FCLauncher.swf             home screen + game file import (launcher/shell/launcher)
+    Contraption.swf            FC1 shell (launcher/shell/fc1) - named like the game's SWF so
+    FantasticContraption2.swf  FC2 shell (launcher/shell/fc2)   each game's saves sit where Steam keeps them
+    icons/                     the launcher's own icons
+
+  The id is the one the earlier FC1-only app used, so installing over it keeps FC1 saves.
+  Versions: versionLabel is the version players see (launcher home screen, Android's
+  versionName); bump it for each release. versionNumber only orders updates (Android's
+  versionCode): raise it with every release too, and keep it above 1.2.13 (the earlier app's
+  versionCode 1002013), or phones refuse to install the new APK over the old one.
+-->
+<application xmlns="http://ns.adobe.com/air/application/51.0">
+
+	<id>local.fclauncher.FantasticContraption1</id>
+	<versionNumber>3.2.0</versionNumber>
+	<versionLabel>0.5</versionLabel>
+	<supportedProfiles>mobileDevice</supportedProfiles>
+	<filename>ContraptionLauncher</filename>
+	<name>Contraption Launcher</name>
+	<description>Touch launcher for your own copies of Fantastic Contraption 1 and 2</description>
+
+	<initialWindow>
+		<content>FCLauncher.swf</content>
+		<renderMode>gpu</renderMode>
+		<fullScreen>true</fullScreen>
+		<aspectRatio>landscape</aspectRatio>
+		<!-- Follow the device between the two landscape orientations; the shells refuse portrait. -->
+		<autoOrients>true</autoOrients>
+		<softKeyboardBehavior>pan</softKeyboardBehavior>
+	</initialWindow>
+
+	<icon>
+		<image48x48>icons/icon_48.png</image48x48>
+		<image72x72>icons/icon_72.png</image72x72>
+		<image96x96>icons/icon_96.png</image96x96>
+		<image144x144>icons/icon_144.png</image144x144>
+		<image192x192>icons/icon_192.png</image192x192>
+		<image512x512>icons/icon_512.png</image512x512>
+	</icon>
+
+	<android>
+		<manifestAdditions><![CDATA[
+			<manifest android:installLocation="auto">
+				<uses-permission android:name="android.permission.INTERNET"/>
+				<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+				<!-- Only used by older Android versions for File.requestPermission() before the file
+				     pickers; newer versions grant access through the picker itself. -->
+				<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
+				<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29"/>
+				<!-- FC1's level server (fantasticcontraption.com) is plain HTTP. -->
+				<application android:usesCleartextTraffic="true"/>
+			</manifest>
+		]]></manifestAdditions>
+	</android>
+
+</application>

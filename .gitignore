@@ -1,0 +1,17 @@
+# Signing key and its password: whoever has them can publish updates phones accept as ours.
+launcher/signing/
+
+# The games themselves: never in this repository (players import their own copy).
+Game Files/
+web_game_files/
+*.swf
+*.mp3
+
+# Decompiled game code, used only for reference while developing.
+research/
+
+# Third-party tools (AIR SDK, decompiler): download them yourself, see README.
+tools/
+
+# Build and test output.
+build/
