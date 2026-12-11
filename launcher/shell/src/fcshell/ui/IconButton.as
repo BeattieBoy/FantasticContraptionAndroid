@@ -119,17 +119,26 @@ package fcshell.ui
                g.endFill();
                break;
             case GEAR:       // cog
+               // One outline (overlapping shapes in one fill cancel out and leave holes):
+               // 8 teeth, each a trapezoid from the body (radius 9) out to radius 13,
+               // with the body's edge between them.
                g.beginFill(ink);
+               var gc:Number = 16.5 * s, rIn:Number = 9 * s, rOut:Number = 13 * s;
+               var period:Number = Math.PI / 4, root:Number = 0.27, tip:Number = 0.18;
                for(var k:int = 0; k < 8; k++)
                {
-                  var a:Number = k * Math.PI / 4;
-                  var cx:Number = 16.5 * s + Math.cos(a) * 9 * s, cy:Number = 16.5 * s + Math.sin(a) * 9 * s;
-                  g.drawCircle(cx, cy, 2.8 * s);
+                  var a:Number = k * period;
+                  var pts:Array = [[rIn, a - root], [rOut, a - tip], [rOut, a + tip], [rIn, a + root], [rIn, a + period / 2]];
+                  for(var p:int = 0; p < pts.length; p++)
+                  {
+                     var px:Number = gc + Math.cos(pts[p][1]) * pts[p][0], py:Number = gc + Math.sin(pts[p][1]) * pts[p][0];
+                     if(k == 0 && p == 0) g.moveTo(px, py);
+                     else g.lineTo(px, py);
+                  }
                }
-               g.drawCircle(16.5 * s, 16.5 * s, 8.5 * s);
                g.endFill();
                g.beginFill(fill);
-               g.drawCircle(16.5 * s, 16.5 * s, 3.5 * s);
+               g.drawCircle(16.5 * s, 16.5 * s, 4 * s);
                g.endFill();
                break;
             case BUSY:       // three dots
