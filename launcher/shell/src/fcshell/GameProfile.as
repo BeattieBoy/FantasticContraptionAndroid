@@ -39,7 +39,7 @@ package fcshell
       public var fontClass:String;
       /**
        * The colours of the game's own sky gradient, drawn on its root (top, bottom); WideView
-       * extends it across wide screens. Null: the game's sky isn't widened (FC1, for now).
+       * extends it across wide screens. Null: the game keeps the centred 16:9 picture.
        */
       public var sky:Array;
       /**
@@ -64,6 +64,7 @@ package fcshell
          p.viewH = 640;
          p.widthFromHeight = true;
          p.barColor = 0x87BDF1;   // Contraption(): beginFill(8895985), the levels' sky
+         p.sky = [0x87BDF1, 0x87BDF1];
          p.wheelNeedsPointer = false;
          p.offlineDownloads = true;
          p.settings = true;

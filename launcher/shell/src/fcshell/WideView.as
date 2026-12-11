@@ -12,15 +12,18 @@ package fcshell
    import flash.utils.getQualifiedClassName;
 
    /**
-    * Makes FC2's levels fill screens wider than 16:9 (see Screen), without stretching them.
-    * Games whose profile has no `sky` are left alone (FC1, for now).
+    * Makes the games' levels fill screens wider than 16:9 (see Screen), without stretching
+    * them. Games whose profile has no `sky` are left alone.
     *
-    * - Sky: FC2 draws its levels without clipping, so they already continue past the 1136x640
-    *   layout, but its sky is a 1136x640 gradient drawn once on the game's root. We redraw it
-    *   much wider. That also matters for input: the game listens for presses on its root,
+    * - Sky: both games' sky is a 1136x640 fill drawn once on the game's root. We redraw it
+    *   much wider. That also matters for input: the games listen for presses on their root,
     *   which only receives them where it has something drawn.
     *
-    * - Centring: FC2's levels still work in the game's original 700x500 view (centred on
+    * - Clipping: FC1 masks its root to 1136x640 (Contraption(): mask = a 1136x640 sprite).
+    *   While a level is open we widen that mask to the screen; menus stay clipped, as their art
+    *   is unfinished outside 1136x640. FC2 doesn't clip.
+    *
+    * - Centring (FC2; FC1's levels are already centred on the 1136 layout): FC2's levels still work in the game's original 700x500 view (centred on
     *   350, 250: zoom, scrolling limits, the level's starting position), which sits at the left
     *   of the 1136 layout; its menus were moved to the middle (x = 218). While a level is open
     *   we move the game's root right by the same 218, so levels are centred like the menus,
@@ -33,12 +36,13 @@ package fcshell
    public class WideView
    {
       private var painted:Sprite;   // the game root whose sky is already widened
+      private var maskWide:int = -1; // FC1 mask state: -1 unknown, 0 1136x640, 1 whole screen
       private var frame:int;
       /** HUD item -> {base: the game's own x, set: the x we gave it}. Weak: arenas come and go. */
       private var moved:Dictionary = new Dictionary(true);
 
       private static const LEFT:Object = {"DashboardImpl": 1, "contraption.menu::ToggleGraphicsButton": 1, "contraption.menu::MuteButton": 1};
-      private static const RIGHT:Object = {"contraption.menu::TickCounter": 1, "contraption.menu::TextArea": 1, "flash.text::TextField": 1};
+      private static const RIGHT:Object = {"contraption.menu::TickCounter": 1, "contraption.menu::PieceCounter": 1, "contraption.menu::TextArea": 1, "flash.text::TextField": 1};
 
       /** The right edge for the shell's own buttons: the screen's, if the game fills it. */
       public static function get hudRight() : Number
@@ -70,11 +74,18 @@ package fcshell
          if(game != painted)
          {
             painted = game;
+            maskWide = -1;
             paintSky(game);
          }
          // Every frame: a level opening or closing must not show a frame in the wrong place.
          hideParkedCurtain(game);
          var arena:DisplayObjectContainer = levelArena(game);
+         var wide:int = arena ? 1 : 0;
+         if(wide != maskWide)
+         {
+            maskWide = wide;
+            paintMask(game, wide == 1);
+         }
          var shift:Number = arena ? (Screen.W - ShellBase.profile.viewW) / 2 : 0;
          if(game.x != shift)
          {
@@ -83,10 +94,12 @@ package fcshell
          }
          if(full)
          {
-            anchor(game, game.x);
+            // The sound button on the game's root: at the screen edge in levels only (FC1's
+            // menus are clipped to 1136x640, which would hide it).
+            anchor(game, game.x, arena != null);
             if(arena != null)
             {
-               anchor(arena, game.x + arena.x);
+               anchor(arena, game.x + arena.x, true);
             }
          }
       }
@@ -145,11 +158,33 @@ package fcshell
          game.graphics.endFill();
       }
 
+      /** FC1's mask (a sprite on its root): the whole screen, or the game's own 1136x640. */
+      private static function paintMask(game:Sprite, wide:Boolean) : void
+      {
+         var mask:Sprite = game.mask as Sprite;
+         if(mask == null)
+         {
+            return;
+         }
+         mask.graphics.clear();
+         mask.graphics.beginFill(0);
+         if(wide)
+         {
+            mask.graphics.drawRect(Screen.left - Screen.W, Screen.top, Screen.right - Screen.left + 2 * Screen.W, Screen.bottom - Screen.top);
+         }
+         else
+         {
+            mask.graphics.drawRect(0, 0, Screen.W, Screen.H);
+         }
+         mask.graphics.endFill();
+      }
+
       /**
        * Moves the known HUD items among `parent`'s children out to the screen edges.
-       * `offset`: where `parent`'s x = 0 is in layout coordinates.
+       * `offset`: where `parent`'s x = 0 is in layout coordinates. `toEdges` false puts them
+       * back where the game had them.
        */
-      private function anchor(parent:DisplayObjectContainer, offset:Number) : void
+      private function anchor(parent:DisplayObjectContainer, offset:Number, toEdges:Boolean) : void
       {
          for(var i:int = 0; i < parent.numChildren; i++)
          {
@@ -171,7 +206,7 @@ package fcshell
                continue;
             }
             // The game laid these out for a 1136 screen with its root at x = 0.
-            d.x = m.base - offset + (left ? Screen.left : Screen.right - Screen.W);
+            d.x = toEdges ? m.base - offset + (left ? Screen.left : Screen.right - Screen.W) : m.base;
             m.set = d.x;   // as stored (x is kept in twentieths of a pixel)
          }
       }
