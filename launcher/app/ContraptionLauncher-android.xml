@@ -17,8 +17,8 @@
 <application xmlns="http://ns.adobe.com/air/application/51.0">
 
 	<id>local.fclauncher.FantasticContraption1</id>
-	<versionNumber>4.1.0</versionNumber>
-	<versionLabel>1.1</versionLabel>
+	<versionNumber>4.1.1</versionNumber>
+	<versionLabel>1.1.1</versionLabel>
 	<supportedProfiles>mobileDevice</supportedProfiles>
 	<filename>FantasticLauncher</filename>
 	<name>Fantastic Launcher</name>
