@@ -198,16 +198,16 @@ package fcshell
          }
          if(gear == null)
          {
-            gear = new IconButton(IconButton.GEAR, 40);
+            gear = new IconButton(IconButton.GEAR, UndoHistory.SIZE);
             gear.name = "fcshellGear";
-            gear.x = 1136 - 52;
+            gear.x = WideView.hudRight - UndoHistory.SIZE - UndoHistory.EDGE;
             // Below the undo/redo buttons when they are present.
-            gear.y = ShellBase.profile.undo ? UndoHistory.BOTTOM : 10;
+            gear.y = ShellBase.profile.undo ? UndoHistory.BOTTOM : UndoHistory.EDGE;
             gear.addEventListener(MouseEvent.CLICK, function(e:MouseEvent):void { openSettings(); });
             gear.addEventListener(MouseEvent.MOUSE_DOWN, function(e:MouseEvent):void { e.stopPropagation(); });
             overlay.addChildAt(gear, 0);
          }
-         gear.x = WideView.hudRight - 52;
+         gear.x = WideView.hudRight - UndoHistory.SIZE - UndoHistory.EDGE;
          gear.visible = !menuOpen && GameHost.activeArena != null;
       }
 

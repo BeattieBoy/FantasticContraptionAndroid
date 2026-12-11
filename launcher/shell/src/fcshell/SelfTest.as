@@ -78,7 +78,91 @@ package fcshell
             [1500, function():void { shot("w1-menu"); if(fc1) Object(GameHost.game).loadLevel(1000); else fc2OpenLevel(2); }],
             [7000, function():void { shot("w2-level"); note("arena: " + canvasInfo()); note(hudInfo()); }],
             [100,  function():void { touch(TouchEvent.TOUCH_BEGIN, 3, 268, 320); touch(TouchEvent.TOUCH_BEGIN, 4, 868, 320); for(var k:int = 1; k <= 25; k++) { touch(TouchEvent.TOUCH_MOVE, 3, 268 + k * 11, 320); touch(TouchEvent.TOUCH_MOVE, 4, 868 - k * 11, 320); } touch(TouchEvent.TOUCH_END, 3, 543, 320); touch(TouchEvent.TOUCH_END, 4, 593, 320); }],
-            [1500, function():void { shot("w3-zoomed-out"); note("zoomed out: " + canvasInfo()); }]
+            [1500, function():void { shot("w3-zoomed-out"); note("zoomed out: " + canvasInfo()); Settings.fullScreen = false; }],
+            [500,  function():void { shot("w4-full-screen-off"); note("full screen off: game x=" + GameHost.game.x + " clip=" + GameHost.game.scrollRect + " gear x=" + byName("fcshellGear").x); press(byName("fcshellGear")); }],
+            [800,  function():void { shot("w5-settings"); Object(find("SettingsMenu")).close(); Settings.fullScreen = true; }],
+            [500,  function():void { shot("w6-full-screen-on"); note("full screen on: game x=" + GameHost.game.x + " clip=" + GameHost.game.scrollRect + " gear x=" + byName("fcshellGear").x); Settings.reset(); }]
+         ]);
+      }
+
+      /**
+       * Undo with a jointed contraption (wheel + rods), waiting as long as a player would:
+       * redo must stay available after an undo.
+       */
+      public function scenario_undojoints() : Array
+      {
+         var fc1:Boolean = ShellBase.profile.id == "fc1";
+         var arena:Function = function():Object { return GameHost.activeArena; };
+         var u:Function = function():Object { return ShellBase.undo; };
+         var state:Function = function():String { return "parts=" + arena().getLevelXml().playerBlocks.children().length() + " history=" + u().size + " canUndo=" + u().canUndo + " canRedo=" + u().canRedo; };
+         var load:Function = function(xml:XML):void { if(fc1) arena().loadFromXml(xml); else arena().loadFromXml(xml, false); };
+         var build:Function = function(n:int):void {
+            var xml:XML = arena().getLevelXml().copy();
+            var sx:Number = Number(xml.start.position.x), sy:Number = Number(xml.start.position.y);
+            var pb:XML = xml.playerBlocks[0];
+            var base:int = pb.children().length();
+            note("existing player blocks: " + pb.toXMLString().substr(0, 300));
+            // a wheel, then n rods each jointed to the wheel's centre
+            pb.appendChild(new XML("<ClockwiseWheel id='" + base + "'><rotation>0</rotation><position><x>" + sx + "</x><y>" + sy + "</y></position><width>40</width><height>40</height><goalBlock>false</goalBlock><joints/></ClockwiseWheel>"));
+            for(var k:int = 1; k <= n; k++)
+               pb.appendChild(new XML("<SolidRod id='" + (base + k) + "'><rotation>" + (k * 0.7) + "</rotation><position><x>" + (sx + 30 * Math.cos(k * 0.7)) + "</x><y>" + (sy + 30 * Math.sin(k * 0.7)) + "</y></position><width>60</width><height>8</height><goalBlock>false</goalBlock><joints><jointedTo>" + base + "</jointedTo></joints></SolidRod>"));
+            load(xml);
+         };
+         var level:Function = function():void { if(fc1) Object(GameHost.game).loadLevel(1000); else fc2OpenLevel(1); };
+         var key:Function = function(code:int):void { stage.dispatchEvent(new KeyboardEvent(KeyboardEvent.KEY_DOWN, true, false, code, code)); stage.dispatchEvent(new KeyboardEvent(KeyboardEvent.KEY_UP, true, false, code, code)); };
+         return boot().concat([
+            [10,   function():void { level(); }],
+            [7000, function():void { note("loaded: " + state()); build(1); }],
+            [1500, function():void { note("built wheel + 1 rod: " + state()); note("xml: " + arena().getLevelXml().playerBlocks.toXMLString().replace(/\s+/g, " ").substr(0, 900)); build(1); }],
+            [1500, function():void { note("built more: " + state()); press(byName("fcshellUndo")); }],
+            [100,  function():void { note("UNDO +0.1s: " + state()); }],
+            [1500, function():void { note("UNDO +1.6s: " + state() + " (want canRedo=true)"); press(byName("fcshellRedo")); }],
+            [1500, function():void { note("REDO +1.5s: " + state()); key(32); }],
+            [2500, function():void { note("running: " + arena().isRunning()); key(32); }],
+            [1500, function():void { note("stopped: running=" + arena().isRunning() + " " + state()); press(byName("fcshellUndo")); }],
+            [1500, function():void { note("UNDO 1 after run +1.5s: " + state()); press(byName("fcshellUndo")); }],
+            [1500, function():void { note("UNDO 2 after run +1.5s: " + state() + " (want canRedo=true, parts=1)"); }]
+         ]);
+      }
+
+      /** Undo around a successful run: win a level (goal piece placed in the goal), then Back, Stop, undo. */
+      public function scenario_undowin() : Array
+      {
+         var fc1:Boolean = ShellBase.profile.id == "fc1";
+         var arena:Function = function():Object { return GameHost.activeArena; };
+         var u:Function = function():Object { return ShellBase.undo; };
+         var undoBtn:Function = function():DisplayObject { return byName("fcshellUndo"); };
+         var state:Function = function():String {
+            var a:Object = arena();
+            return (a ? "parts=" + a.getLevelXml().playerBlocks.children().length() + " running=" + a.isRunning() : "no active arena") +
+               " history=" + u().size + " canUndo=" + u().canUndo + " canRedo=" + u().canRedo + " undo visible=" + undoBtn().visible + " alpha=" + undoBtn().alpha.toFixed(2);
+         };
+         var key:Function = function(code:int):void { stage.dispatchEvent(new KeyboardEvent(KeyboardEvent.KEY_DOWN, true, false, code, code)); stage.dispatchEvent(new KeyboardEvent(KeyboardEvent.KEY_UP, true, false, code, code)); };
+         var load:Function = function(xml:XML):void { if(fc1) arena().loadFromXml(xml); else arena().loadFromXml(xml, false); };
+         var level:Function = function():void { if(fc1) Object(GameHost.game).loadLevel(1000); else fc2OpenLevel(1); };
+         var ui:Function = function():String { return findAll("Button").concat(findAll("SimpleButton")).map(function(b:*, ...r):String { return getQualifiedClassName(b).split("::").pop(); }).join(","); };
+         return boot().concat([
+            [10,   function():void { level(); }],
+            [7000, function():void {
+               note("loaded: " + state());
+               var xml:XML = arena().getLevelXml().copy();
+               note("level xml: " + xml.toXMLString().replace(/\s+/g, " ").substr(0, 1200));
+               // a rod in the build area (history entry), and every goal piece moved into the goal
+               var sx:Number = Number(xml.start.position.x), sy:Number = Number(xml.start.position.y);
+               xml.playerBlocks[0].appendChild(new XML("<SolidRod><rotation>0</rotation><position><x>" + sx + "</x><y>" + sy + "</y></position><width>60</width><height>8</height><goalBlock>false</goalBlock><joints/></SolidRod>"));
+               load(xml);
+            }],
+            [1500, function():void {
+               var xml:XML = arena().getLevelXml().copy();
+               for each(var g:XML in xml.playerBlocks.*.(goalBlock == "true")) { g.position.x = xml.end.position.x; g.position.y = xml.end.position.y; }
+               load(xml);
+            }],
+            [1500, function():void { note("built: " + state()); key(32); }],
+            [4000, function():void { note("after run (won?): " + state() + " | buttons: " + ui()); shot("u1-won"); }],
+            [10,   function():void { var b:DisplayObject = find("SmallBackButton"); note("back button: " + (b != null)); if(b) press(b); }],
+            [1500, function():void { note("after Back: " + state()); shot("u2-back"); key(32); }],
+            [1500, function():void { note("after Stop: " + state()); press(undoBtn()); }],
+            [1500, function():void { note("after undo: " + state()); shot("u3-undo"); }]
          ]);
       }
 
@@ -187,8 +271,8 @@ package fcshell
             [6000, function():void { shot("92-fc2-level"); note("dashboard scale=" + dash().scaleX + " undo visible=" + byName("fcshellUndo").visible + " gear visible=" + byName("fcshellGear").visible + " gear y=" + byName("fcshellGear").y); }],
             // zoom bubble
             [10,   function():void { mouse(dash() as DisplayObject, MouseEvent.MOUSE_DOWN, 5, 5); }],
-            [300,  function():void { note("bubble on toolbar press: " + bubble().visible + " (want false)"); mouse(dash() as DisplayObject, MouseEvent.MOUSE_UP, 5, 5); mouse(GameHost.game, MouseEvent.MOUSE_DOWN, 700, 450); }],
-            [300,  function():void { note("bubble on level press: " + bubble().visible + " (want true)"); mouse(GameHost.game, MouseEvent.MOUSE_UP, 700, 450); }],
+            [300,  function():void { note("bubble on toolbar press: " + bubble().visible + " (want false)"); mouse(dash() as DisplayObject, MouseEvent.MOUSE_UP, 5, 5); mouse(GameHost.game, MouseEvent.MOUSE_DOWN, zone().x, zone().y); }],
+            [300,  function():void { note("bubble on level press: " + bubble().visible + " (want true)"); mouse(GameHost.game, MouseEvent.MOUSE_UP, zone().x, zone().y); }],
             [300,  function():void { note("bubble after quick tap: " + bubble().visible + " (want false)"); }],
             // undo / redo
             [500,  function():void { note("start: " + state()); dash().dispatchEvent(new Event("hollowRod")); note("tool -> " + tool()); addPart(-60); }],
@@ -253,11 +337,12 @@ package fcshell
             [10,   function():void { Settings.bubble = 1.5; Settings.bubbleSize = 1; Object(GameHost.game).loadLevel(1000); }],
             [7000, function():void { var b:DisplayObject = dashButton(); note("toolbar target: " + getQualifiedClassName(b)); mouse(b, MouseEvent.MOUSE_DOWN, 5, 5); }],
             [300,  function():void { note("press on toolbar -> bubble visible: " + bubble().visible + " (want false)"); mouse(dashButton(), MouseEvent.MOUSE_UP, 5, 5); }],
-            [300,  function():void { note("after toolbar release -> visible: " + bubble().visible + " (want false)"); mouse(GameHost.game, MouseEvent.MOUSE_DOWN, 700, 450); }],
-            [300,  function():void { note("press on level -> visible: " + bubble().visible + " (want true)"); mouse(GameHost.game, MouseEvent.MOUSE_UP, 700, 450); }],
-            [300,  function():void { note("quick tap released (press replayed to game) -> visible: " + bubble().visible + " (want false)"); }],
-            [10,   function():void { Settings.bubbleSize = 2; mouse(GameHost.game, MouseEvent.MOUSE_DOWN, 700, 450); }],
-            [400,  function():void { note("size 200% -> bubble width " + Math.round(bubble().width) + " (100% is ~150)"); shot("70-bubble-200"); mouse(GameHost.game, MouseEvent.MOUSE_UP, 700, 450); }],
+            [300,  function():void { note("after toolbar release -> visible: " + bubble().visible + " (want false)"); mouse(GameHost.game, MouseEvent.MOUSE_DOWN, zone().x, zone().y); }],
+            [300,  function():void { note("press on level -> visible: " + bubble().visible + " (want true)"); mouse(GameHost.game, MouseEvent.MOUSE_UP, zone().x, zone().y); }],
+            [300,  function():void { note("quick tap released (press replayed to game) -> visible: " + bubble().visible + " (want false)"); mouse(GameHost.game, MouseEvent.MOUSE_DOWN, away().x, away().y); }],
+            [300,  function():void { note("press far from the build area -> visible: " + bubble().visible + " (want false)"); mouse(GameHost.game, MouseEvent.MOUSE_UP, away().x, away().y); }],
+            [10,   function():void { Settings.bubbleSize = 2; mouse(GameHost.game, MouseEvent.MOUSE_DOWN, zone().x, zone().y); }],
+            [400,  function():void { note("size 200% -> bubble width " + Math.round(bubble().width) + " (100% is ~150)"); shot("70-bubble-200"); mouse(GameHost.game, MouseEvent.MOUSE_UP, zone().x, zone().y); }],
             [300,  function():void { note("after release -> visible: " + bubble().visible + " (want false)"); press(byName("fcshellGear")); }],
             [800,  function():void { shot("71-settings-4-rows"); Settings.reset(); }]
          ]);
@@ -589,6 +674,22 @@ package fcshell
             }
          }
          return "hud: arena at " + a.x + "," + a.y + nl + out.join(nl);
+      }
+
+      /** Centre of the open level's build area (StartZone), in game root coordinates. */
+      private function zone() : Point
+      {
+         var z:DisplayObject = find("StartZone", GameHost.activeArena as DisplayObjectContainer);
+         var r:Rectangle = z.getBounds(GameHost.game);
+         return new Point(r.x + r.width / 2, r.y + r.height / 2);
+      }
+
+      /** A point on the level well away from its build area, in game root coordinates. */
+      private function away() : Point
+      {
+         var z:DisplayObject = find("StartZone", GameHost.activeArena as DisplayObjectContainer);
+         var r:Rectangle = z.getBounds(GameHost.game);
+         return new Point(r.x > 568 ? r.x - 150 : r.right + 150, Math.min(560, r.y + r.height / 2));
       }
 
       internal function byName(n:String, root:DisplayObjectContainer = null) : DisplayObject

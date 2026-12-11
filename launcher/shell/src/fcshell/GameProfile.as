@@ -38,15 +38,11 @@ package fcshell
       public var fontName:String;
       public var fontClass:String;
       /**
-       * The colours of the game's own sky gradient, drawn on its root (top, bottom); WideView
-       * extends it across wide screens. Null: the game keeps the centred 16:9 picture.
+       * The colours of the game's own sky gradient, drawn on its root (top, bottom). WideView
+       * extends it across wide screens, and ShellBase paints it in the bars beside the 16:9
+       * picture. Null: the game keeps the centred 16:9 picture, with black bars.
        */
       public var sky:Array;
-      /**
-       * Colour of the bars beside the 16:9 picture on wider screens, for games that don't fill
-       * them (FC1): its sky, so the bars blend in with the levels.
-       */
-      public var barColor:int = -1;
       /** Name used for the exported backup zip and its folder. */
       public var title:String;
       public var saveFolderName:String;
@@ -63,8 +59,7 @@ package fcshell
          p.viewW = 1136;
          p.viewH = 640;
          p.widthFromHeight = true;
-         p.barColor = 0x87BDF1;   // Contraption(): beginFill(8895985), the levels' sky
-         p.sky = [0x87BDF1, 0x87BDF1];
+         p.sky = [0x87BDF1, 0x87BDF1];   // Contraption(): beginFill(8895985), a flat sky
          p.wheelNeedsPointer = false;
          p.offlineDownloads = true;
          p.settings = true;

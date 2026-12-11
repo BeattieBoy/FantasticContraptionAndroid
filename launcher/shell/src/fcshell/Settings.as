@@ -21,6 +21,8 @@ package fcshell
 
       /** Zoom bubble size, relative to the original bubble. */
       public static const BUBBLE_SIZE_STEPS:Array = [1, 1.25, 1.5, 1.75, 2];
+      /** Full screen on wide phones: 1 = levels fill the screen, 0 = the original 16:9 picture. */
+      public static const FULL_SCREEN_STEPS:Array = [0, 1];
 
       private static var so:SharedObject;
 
@@ -38,6 +40,8 @@ package fcshell
       public static function get bubble() : Number  { return pick("bubble", BUBBLE_STEPS, 0); }
       public static function get bubbleSize() : Number { return pick("bubbleSize", BUBBLE_SIZE_STEPS, 1); }
       public static function set bubbleSize(v:Number) : void { put("bubbleSize", v); }
+      public static function get fullScreen() : Boolean { return pick("fullScreen", FULL_SCREEN_STEPS, 1) == 1; }
+      public static function set fullScreen(v:Boolean) : void { put("fullScreen", v ? 1 : 0); }
 
       public static function set snap(v:Number) : void    { put("snap", v); }
       public static function set uiScale(v:Number) : void { put("uiScale", v); }
@@ -49,6 +53,7 @@ package fcshell
          delete data.uiScale;
          delete data.bubble;
          delete data.bubbleSize;
+         delete data.fullScreen;
          so.flush();
          events.dispatchEvent(new Event(Event.CHANGE));
       }

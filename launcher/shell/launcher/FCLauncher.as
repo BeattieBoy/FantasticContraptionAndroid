@@ -251,7 +251,7 @@ package
          home.graphics.lineTo(L, B);
          home.graphics.endFill();
 
-         var title:TextField = UI.text("Contraption Launcher", 38, 0xFFFFFF, false, true);
+         var title:TextField = UI.text("Fantastic Launcher", 38, 0xFFFFFF, false, true);
          title.filters = [new DropShadowFilter(2, 60, 0x1B2F8F, 0.6, 4, 4)];
          title.x = (1136 - title.width) / 2;
          title.y = 26;
@@ -396,7 +396,7 @@ package
          {
             apk.openWithDefaultApplication();
             say("Opening the installer for v" + version + "... If Android asks, allow installing apps from\n" +
-               "Contraption Launcher, then tap Update.");
+               "Fantastic Launcher, then tap Update.");
          }
          catch(e:Error)
          {
@@ -577,7 +577,7 @@ package
          {
             Log.write("file permission: " + e.status);
             if(e.status == PermissionStatus.GRANTED) then();
-            else say("File access wasn't allowed. Allow storage access for Contraption Launcher in Android Settings > Apps.");
+            else say("File access wasn't allowed. Allow storage access for Fantastic Launcher in Android Settings > Apps.");
          });
          try
          {

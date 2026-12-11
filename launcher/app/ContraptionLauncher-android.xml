@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-  Android app descriptor for the Contraption Launcher (one app for both games).
+  Android app descriptor for the Fantastic Launcher (one app for both games).
 
   Contains no game files: the player imports their own Steam copy on first run.
     FCLauncher.swf             home screen + game file import (launcher/shell/launcher)
@@ -17,11 +17,11 @@
 <application xmlns="http://ns.adobe.com/air/application/51.0">
 
 	<id>local.fclauncher.FantasticContraption1</id>
-	<versionNumber>4.0.0</versionNumber>
-	<versionLabel>1.0</versionLabel>
+	<versionNumber>4.1.0</versionNumber>
+	<versionLabel>1.1</versionLabel>
 	<supportedProfiles>mobileDevice</supportedProfiles>
-	<filename>ContraptionLauncher</filename>
-	<name>Contraption Launcher</name>
+	<filename>FantasticLauncher</filename>
+	<name>Fantastic Launcher</name>
 	<description>Touch launcher for your own copies of Fantastic Contraption 1 and 2</description>
 
 	<initialWindow>

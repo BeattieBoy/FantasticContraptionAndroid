@@ -3,6 +3,7 @@ package fcshell
    import flash.display.Bitmap;
    import flash.display.BitmapData;
    import flash.display.DisplayObject;
+   import flash.display.DisplayObjectContainer;
    import flash.display.Shape;
    import flash.display.SimpleButton;
    import flash.display.Sprite;
@@ -101,13 +102,61 @@ package fcshell
             return;
          }
          var arena:Object = GameHost.activeArena;
-         if(Settings.bubble <= 0 || arena == null || TouchGestures.fingers > 1 || onControl(e.target as DisplayObject))
+         if(Settings.bubble <= 0 || arena == null || TouchGestures.fingers > 1 || onControl(e.target as DisplayObject) ||
+            !nearBuildArea(arena, new Point(e.stageX, e.stageY)))
          {
             return;
          }
          down = true;
          var c:DisplayObject = arena.arenaCanvas;
          canvasAtDown = {x: c.x, y: c.y, s: c.scaleX};
+      }
+
+      /** Layout units around the build area where a touch still shows the bubble. */
+      private static const BUILD_MARGIN:int = 40;
+
+      /**
+       * True if a touch at `stagePt` is in or near the level's build area (its StartZone), the
+       * only place parts can be built or changed; elsewhere a drag pans the level, which needs
+       * no bubble. In the level editor everything can be edited, so it is always true there.
+       */
+      private static function nearBuildArea(arena:Object, stagePt:Point) : Boolean
+      {
+         var d:ApplicationDomain = GameHost.domain;
+         var editorClass:Class = d.hasDefinition("contraption.Editor") ? d.getDefinition("contraption.Editor") as Class : null;
+         var zoneClass:Class = d.hasDefinition("contraption.StartZone") ? d.getDefinition("contraption.StartZone") as Class : null;
+         if(zoneClass == null || (editorClass && arena is editorClass))
+         {
+            return true;
+         }
+         // Arena.startZone is protected; it sits in arenaCanvas > arenaBackgroundCanvas.
+         var zone:DisplayObject = findZone(arena.arenaCanvas as DisplayObjectContainer, zoneClass, 2);
+         if(zone == null)
+         {
+            return true;
+         }
+         var r:Rectangle = zone.getBounds(zone.stage);
+         var m:Number = BUILD_MARGIN * Screen.scale;
+         r.inflate(m, m);
+         return r.containsPoint(stagePt);
+      }
+
+      private static function findZone(c:DisplayObjectContainer, zoneClass:Class, depth:int) : DisplayObject
+      {
+         for(var i:int = 0; c && i < c.numChildren; i++)
+         {
+            var o:DisplayObject = c.getChildAt(i);
+            if(o is zoneClass)
+            {
+               return o;
+            }
+            if(depth > 1 && o is DisplayObjectContainer)
+            {
+               var z:DisplayObject = findZone(o as DisplayObjectContainer, zoneClass, depth - 1);
+               if(z) return z;
+            }
+         }
+         return null;
       }
 
       /** True if the touch started on the toolbar, a game button, or one of the shell's buttons. */

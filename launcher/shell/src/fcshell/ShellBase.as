@@ -12,6 +12,7 @@ package fcshell
    import flash.events.StageOrientationEvent;
    import flash.events.UncaughtErrorEvent;
    import flash.filesystem.File;
+   import flash.geom.Matrix;
    import flash.media.SoundMixer;
    import flash.media.SoundTransform;
    import flash.system.ApplicationDomain;
@@ -126,13 +127,18 @@ package fcshell
          }
       }
 
-      /** Fills the whole screen behind the game with the profile's bar colour (if it has one). */
+      /**
+       * Fills the whole screen behind the game with its sky, so the bars beside the 16:9
+       * picture (menus, or Full screen off) match the game.
+       */
       private function paintBars() : void
       {
          graphics.clear();
-         if(profile.barColor >= 0)
+         if(profile.sky != null)
          {
-            graphics.beginFill(profile.barColor);
+            var m:Matrix = new Matrix();
+            m.createGradientBox(Screen.W, Screen.H, Math.PI / 2, 0, 0);
+            graphics.beginGradientFill("linear", profile.sky, [1, 1], [0, 255], m);
             graphics.drawRect(Screen.left, Screen.top, Screen.right - Screen.left, Screen.bottom - Screen.top);
             graphics.endFill();
          }

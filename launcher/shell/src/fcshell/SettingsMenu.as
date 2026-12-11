@@ -10,7 +10,7 @@ package fcshell
    import flash.text.TextField;
    import flash.text.TextFieldAutoSize;
 
-   /** Settings panel: connection snapping, toolbar size, zoom bubble. Changes apply immediately. */
+   /** Settings panel: connection snapping, toolbar size, zoom bubble, full screen. Changes apply immediately. */
    public class SettingsMenu extends Sprite
    {
       private static const PX:int = 218, PY:int = 40, PW:int = 700, PH:int = 570;
@@ -42,22 +42,26 @@ package fcshell
          back.addEventListener(MouseEvent.CLICK, function(e:MouseEvent):void { close(); });
          panel.addChild(back);
 
-         row(92, "Connection snapping",
+         row(84, "Connection snapping",
             "How close a rod end or wheel must be to a joint to connect. Also makes parts easier to grab, move and delete.",
             Settings.SNAP_STEPS, function(v:Number):String { return v == 1 ? "Normal" : v + "x"; },
             function():Number { return Settings.snap; }, function(v:Number):void { Settings.snap = v; });
-         row(190, "Toolbar size",
+         row(166, "Toolbar size",
             "Size of the in-level toolbar: Start, the building tools and the zoom buttons.",
             Settings.UI_STEPS, function(v:Number):String { return Math.round(v * 100) + "%"; },
             function():Number { return Settings.uiScale; }, function(v:Number):void { Settings.uiScale = v; });
-         row(288, "Zoom bubble",
+         row(248, "Zoom bubble",
             "While you touch a level, shows a magnified view of what's under your finger.",
             Settings.BUBBLE_STEPS, function(v:Number):String { return v == 0 ? "Off" : v + "x"; },
             function():Number { return Settings.bubble; }, function(v:Number):void { Settings.bubble = v; });
-         row(386, "Bubble size",
+         row(330, "Bubble size",
             "How big the zoom bubble is on screen.",
             Settings.BUBBLE_SIZE_STEPS, function(v:Number):String { return Math.round(v * 100) + "%"; },
             function():Number { return Settings.bubbleSize; }, function(v:Number):void { Settings.bubbleSize = v; });
+         row(412, "Full screen",
+            "On wide phones, levels fill the whole screen. Off: the game's original 16:9 picture, with bars at the sides.",
+            Settings.FULL_SCREEN_STEPS, function(v:Number):String { return v == 1 ? "On" : "Off"; },
+            function():Number { return Settings.fullScreen ? 1 : 0; }, function(v:Number):void { Settings.fullScreen = v == 1; });
 
          var reset:PillButton = new PillButton("Reset to defaults", 230);
          reset.x = (PW - 230) / 2;

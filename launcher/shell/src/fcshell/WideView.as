@@ -2,11 +2,14 @@ package fcshell
 {
    import flash.display.DisplayObject;
    import flash.display.DisplayObjectContainer;
+   import flash.display.GraphicsSolidFill;
+   import flash.display.IGraphicsData;
    import flash.display.MovieClip;
    import flash.display.Sprite;
    import flash.display.Stage;
    import flash.events.Event;
    import flash.geom.Matrix;
+   import flash.geom.Rectangle;
    import flash.system.ApplicationDomain;
    import flash.utils.Dictionary;
    import flash.utils.getQualifiedClassName;
@@ -29,6 +32,14 @@ package fcshell
     *   we move the game's root right by the same 218, so levels are centred like the menus,
     *   on any screen. Everything in the game moves together, so its own coordinates still agree.
     *
+    * - Settings.fullScreen off: none of the above; the game is clipped to its 1136x640 picture
+    *   (FC2 with a scrollRect on its root) and ShellBase paints its sky in the bars beside it.
+    *
+    * - Pop-ups: the games' modal boxes (level intro, level complete...) and "Working..." overlay
+    *   dim (or block) the game with a 1136x640 rectangle at the game's origin, which would leave
+    *   the strips (and, with the centring shift, the left of the screen) undimmed and tappable.
+    *   We add the same fill well beyond both sides.
+    *
     * - HUD: the level's toolbar and graphics toggle (left), timer, piece count and level name
     *   (right) and the game's sound button are moved out to the screen edges. Pop-ups
     *   (victory, badges) stay centred.
@@ -40,14 +51,22 @@ package fcshell
       private var frame:int;
       /** HUD item -> {base: the game's own x, set: the x we gave it}. Weak: arenas come and go. */
       private var moved:Dictionary = new Dictionary(true);
+      /** Pop-ups whose dimmer is already widened. */
+      private var dimmed:Dictionary = new Dictionary(true);
 
       private static const LEFT:Object = {"DashboardImpl": 1, "contraption.menu::ToggleGraphicsButton": 1, "contraption.menu::MuteButton": 1};
       private static const RIGHT:Object = {"contraption.menu::TickCounter": 1, "contraption.menu::PieceCounter": 1, "contraption.menu::TextArea": 1, "flash.text::TextField": 1};
 
+      /** Levels fill wide screens: the game supports it and the player hasn't turned it off. */
+      public static function get enabled() : Boolean
+      {
+         return ShellBase.profile != null && ShellBase.profile.sky != null && Settings.fullScreen;
+      }
+
       /** The right edge for the shell's own buttons: the screen's, if the game fills it. */
       public static function get hudRight() : Number
       {
-         return ShellBase.profile != null && ShellBase.profile.sky != null ? Screen.right : Screen.W;
+         return enabled ? Screen.right : Screen.W;
       }
 
       public function WideView(stage:Stage)
@@ -62,6 +81,7 @@ package fcshell
             painted = null;
             apply(true);
          });
+         Hooks.on(Settings.events, Event.CHANGE, function(e:Event):void { apply(true); });
       }
 
       private function apply(full:Boolean) : void
@@ -79,14 +99,24 @@ package fcshell
          }
          // Every frame: a level opening or closing must not show a frame in the wrong place.
          hideParkedCurtain(game);
+         widenDimmers(game);
+         var on:Boolean = enabled;
          var arena:DisplayObjectContainer = levelArena(game);
-         var wide:int = arena ? 1 : 0;
+         // Full screen off: clip the game to its own 1136x640. FC1 has its own mask for that
+         // (set below); a scrollRect on top of it breaks FC1's drawing, so only for FC2.
+         var clip:Boolean = !on && game.mask == null;
+         if(clip == (game.scrollRect == null))
+         {
+            game.scrollRect = clip ? new Rectangle(0, 0, Screen.W, Screen.H) : null;
+         }
+         var inLevel:Boolean = on && arena != null;
+         var wide:int = inLevel ? 1 : 0;
          if(wide != maskWide)
          {
             maskWide = wide;
             paintMask(game, wide == 1);
          }
-         var shift:Number = arena ? (Screen.W - ShellBase.profile.viewW) / 2 : 0;
+         var shift:Number = inLevel ? (Screen.W - ShellBase.profile.viewW) / 2 : 0;
          if(game.x != shift)
          {
             game.x = shift;
@@ -96,10 +126,10 @@ package fcshell
          {
             // The sound button on the game's root: at the screen edge in levels only (FC1's
             // menus are clipped to 1136x640, which would hide it).
-            anchor(game, game.x, arena != null);
+            anchor(game, game.x, inLevel);
             if(arena != null)
             {
-               anchor(arena, game.x + arena.x, true);
+               anchor(arena, game.x + arena.x, inLevel);
             }
          }
       }
@@ -119,6 +149,40 @@ package fcshell
             {
                mc.visible = mc.isPlaying || mc.currentFrame != 1;
             }
+         }
+      }
+
+      /** Extends new pop-ups' 1136x640 dimmers (see the class comment). */
+      private function widenDimmers(game:DisplayObjectContainer) : void
+      {
+         var d:ApplicationDomain = GameHost.domain;
+         var modalClass:Class = d.hasDefinition("contraption.menu.ModalMenu") ? d.getDefinition("contraption.menu.ModalMenu") as Class : null;
+         var spinnerClass:Class = d.hasDefinition("contraption.menu.Spinner") ? d.getDefinition("contraption.menu.Spinner") as Class : null;
+         var canvas:DisplayObjectContainer = game.numChildren > 0 ? game.getChildAt(0) as DisplayObjectContainer : null;
+         for(var i:int = 0; canvas && i < canvas.numChildren; i++)
+         {
+            var s:Sprite = canvas.getChildAt(i) as Sprite;
+            if(s == null || dimmed[s] || !((modalClass && s is modalClass) || (spinnerClass && s is spinnerClass)))
+            {
+               continue;
+            }
+            dimmed[s] = true;
+            // The dimmer is the first fill in its graphics (white at 40%, or invisible).
+            var fill:GraphicsSolidFill = null;
+            for each(var g:IGraphicsData in s.graphics.readGraphicsData(false))
+            {
+               fill = g as GraphicsSolidFill;
+               if(fill) break;
+            }
+            if(fill == null)
+            {
+               continue;
+            }
+            // Generous: covers the screen whatever the game root's shift.
+            s.graphics.beginFill(fill.color, fill.alpha);
+            s.graphics.drawRect(-3 * Screen.W, -Screen.H, 3 * Screen.W, 3 * Screen.H);
+            s.graphics.drawRect(Screen.W, -Screen.H, 3 * Screen.W, 3 * Screen.H);
+            s.graphics.endFill();
          }
       }
 

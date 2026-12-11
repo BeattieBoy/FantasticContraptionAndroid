@@ -144,7 +144,7 @@ package
             try
             {
                cleanUp();
-               var f:File = dir.resolvePath("ContraptionLauncher-" + release.version + ".apk");
+               var f:File = dir.resolvePath("FantasticLauncher-" + release.version + ".apk");
                SaveBackup.write(f, bytes);
                done(null, f);
             }
