@@ -12,7 +12,7 @@ This is an unofficial fan project, not affiliated with or endorsed by the makers
 
 ## Install
 
-1. Download `ContraptionLauncher.apk` from the [latest release](../../releases/latest) and install it on your Android phone or tablet (allow installing from unknown sources when asked).
+1. Download the `.apk` (for example `ContraptionLauncher-v1.0.apk`) from the [latest release](../../releases/latest) and install it on your Android phone or tablet (allow installing from unknown sources when asked).
 2. On your PC, open Steam, right-click **Fantastic Contraption Classic** > **Manage** > **Browse local files**. Copy that `Fantastic Contraption Classic` folder (or a zip of it) to your device.
 3. Open the launcher and tap **Locate game folder** (or **Import game .zip**) and pick it.
 
@@ -36,7 +36,7 @@ Needs Git Bash on Windows and:
 Then:
 
 ```bash
-bash launcher/build.sh                  # builds build/ContraptionLauncher.apk
+bash launcher/build.sh                  # builds build/ContraptionLauncher-v<version>.apk
 bash launcher/test.sh fc2 fc2 --fresh   # desktop test; imports from "Game Files/" (your Steam copy)
 ```
 
@@ -46,7 +46,7 @@ Scenarios for `test.sh` are in `launcher/shell/src/fcshell/SelfTest.as`.
 
 The version shown in the app is `versionLabel` in `launcher/app/ContraptionLauncher-android.xml`. Raise `versionNumber` there with every release too: Android uses it to accept updates.
 
-The in-app update check reads the latest release from the GitHub API (`launcher/shell/launcher/Updater.as`). It expects a release tag like `v0.6` (compared with `versionLabel`) with the APK attached as a `.apk` asset, and it only works while the repository is public.
+The in-app update check reads the latest release from the GitHub API (`launcher/shell/launcher/Updater.as`). It expects a release tag like `v0.6` (compared with `versionLabel`) with the APK attached as a `.apk` asset (build.sh names it `ContraptionLauncher-v<version>.apk`; any `.apk` name works), and it only works while the repository is public.
 
 ## License
 

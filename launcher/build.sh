@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# Builds build/ContraptionLauncher.apk: the launcher for both games, containing no game files.
+# Builds build/ContraptionLauncher-v<versionLabel>.apk (e.g. ContraptionLauncher-v1.1.apk): the launcher for both games, containing no game files.
 #   bash launcher/build.sh
 # Players import their own Steam copy on first run (see GameFiles.as).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 STAGE=build/app/stage
-APK=build/ContraptionLauncher.apk
+VERSION=$(grep -oE '<versionLabel>[^<]+' launcher/app/ContraptionLauncher-android.xml | sed 's/<versionLabel>//')
+[ -n "$VERSION" ] || { echo "versionLabel not found in the descriptor"; exit 1; }
+APK=build/ContraptionLauncher-v$VERSION.apk
 ADT=tools/AIRSDK/bin/adt.bat
 CERT=launcher/signing/fclauncher.p12
 PASS=launcher/signing/password.txt
