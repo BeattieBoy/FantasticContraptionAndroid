@@ -76,6 +76,8 @@ package fcshell
          onQuit = quitCallback;
          importMessage = message;
          setUpOrientation();
+         paintBars();
+         Hooks.on(Screen.events, Event.RESIZE, function(e:Event):void { paintBars(); });
 
          var bytes:ByteArray;
          try
@@ -121,6 +123,18 @@ package fcshell
          if(i >= 0 && args.length > i + 1)
          {
             new SelfTest(stage, args[i + 1], args.length > i + 2 ? args[i + 2] : null);
+         }
+      }
+
+      /** Fills the whole screen behind the game with the profile's bar colour (if it has one). */
+      private function paintBars() : void
+      {
+         graphics.clear();
+         if(profile.barColor >= 0)
+         {
+            graphics.beginFill(profile.barColor);
+            graphics.drawRect(Screen.left, Screen.top, Screen.right - Screen.left, Screen.bottom - Screen.top);
+            graphics.endFill();
          }
       }
 

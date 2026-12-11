@@ -42,6 +42,11 @@ package fcshell
        * extends it across wide screens. Null: the game's sky isn't widened (FC1, for now).
        */
       public var sky:Array;
+      /**
+       * Colour of the bars beside the 16:9 picture on wider screens, for games that don't fill
+       * them (FC1): its sky, so the bars blend in with the levels.
+       */
+      public var barColor:int = -1;
       /** Name used for the exported backup zip and its folder. */
       public var title:String;
       public var saveFolderName:String;
@@ -58,6 +63,7 @@ package fcshell
          p.viewW = 1136;
          p.viewH = 640;
          p.widthFromHeight = true;
+         p.barColor = 0x87BDF1;   // Contraption(): beginFill(8895985), the levels' sky
          p.wheelNeedsPointer = false;
          p.offlineDownloads = true;
          p.settings = true;
