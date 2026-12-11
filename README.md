@@ -5,6 +5,10 @@ Play your own Steam copy of **Fantastic Contraption Classic** (Fantastic Contrap
 The app contains **none of the games' files**. You import them from your own Steam install of Fantastic Contraption Classic on first run. Without them it can't play anything.
 
 This is an unofficial fan project, not affiliated with or endorsed by the makers of Fantastic Contraption.
+<img width="2316" height="1080" alt="image" src="https://github.com/user-attachments/assets/0c56855d-42d5-416f-8a02-ef43aebc791b" />
+
+<img width="2316" height="1080" alt="image" src="https://github.com/user-attachments/assets/73300ac5-2792-4ce7-991b-55cf5d1fe9f7" />
+
 
 ## Install
 
