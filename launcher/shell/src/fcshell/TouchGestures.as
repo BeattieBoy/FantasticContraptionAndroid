@@ -25,7 +25,7 @@ package fcshell
    public class TouchGestures
    {
       public static const HOLD_MS:int = 150;
-      public static const MOVE_SLOP:Number = 8;   // stage units before a drag commits
+      public static const MOVE_SLOP:Number = 8;   // layout units before a drag commits (stage units are pixels: x Screen.scale)
 
       private static const IDLE:int = 0;
       private static const PENDING:int = 1;     // first finger down, mouseDown held
@@ -140,7 +140,7 @@ package fcshell
                   state = IDLE;
                }
                else if(e.type == MouseEvent.MOUSE_MOVE &&
-                       Point.distance(heldPos, new Point(e.stageX, e.stageY)) > MOVE_SLOP)
+                       Point.distance(heldPos, new Point(e.stageX, e.stageY)) > MOVE_SLOP * Screen.scale)
                {
                   commit();
                }

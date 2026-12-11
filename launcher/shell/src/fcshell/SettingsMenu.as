@@ -20,7 +20,7 @@ package fcshell
       public function SettingsMenu()
       {
          graphics.beginFill(0x000000, 0.45);
-         graphics.drawRect(0, 0, 1136, 640);
+         graphics.drawRect(Screen.left, Screen.top, Screen.right - Screen.left, Screen.bottom - Screen.top);
          graphics.endFill();
 
          panel.x = PX;

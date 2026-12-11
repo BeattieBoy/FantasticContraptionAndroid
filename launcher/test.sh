@@ -2,6 +2,7 @@
 # Desktop test of the launcher app, laid out exactly like the APK (no game files in it).
 #   launcher/test.sh <fc1|fc2> <scenario> [--no-compile] [--fresh]
 #     --fresh  wipe the test app's storage first (game files are then re-imported)
+#   TEST_W / TEST_H: window size (default 1136x640; e.g. TEST_W=1422 for a 20:9 phone)
 # The player's game files are imported from "Game Files/" via the launcher's own import code.
 # Scenarios: launcher/shell/src/fcshell/SelfTest.as (scenario_<name>).
 # Output: build/test/out/<game>-<scenario>/result.txt + screenshots.
@@ -29,8 +30,8 @@ cat > "$T/test-app.xml" <<XML
 		<content>FCLauncher.swf</content>
 		<renderMode>cpu</renderMode>
 		<visible>true</visible>
-		<width>1136</width>
-		<height>640</height>
+		<width>${TEST_W:-1136}</width>
+		<height>${TEST_H:-640}</height>
 	</initialWindow>
 </application>
 XML

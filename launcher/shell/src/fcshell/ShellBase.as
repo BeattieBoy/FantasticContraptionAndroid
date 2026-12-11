@@ -96,6 +96,7 @@ package fcshell
             overlay.addChild(new Magnifier(stage, gameLayer));
          }
          new TouchGestures(stage);
+         new WideView(stage);
          if(profile.settings)
          {
             new SnapAssist(stage);

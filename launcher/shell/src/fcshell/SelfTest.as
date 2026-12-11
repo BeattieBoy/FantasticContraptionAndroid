@@ -4,6 +4,7 @@ package fcshell
    import flash.display.BitmapData;
    import flash.display.DisplayObject;
    import flash.display.DisplayObjectContainer;
+   import flash.display.MovieClip;
    import flash.display.PNGEncoderOptions;
    import flash.display.Stage;
    import flash.events.Event;
@@ -66,6 +67,18 @@ package fcshell
             [1500, function():void { shot("04-after-gesture"); note("1.5s later (game must not undo it): " + canvasInfo()); }],
             [100,  function():void { touch(TouchEvent.TOUCH_BEGIN, 3, 268, 320); touch(TouchEvent.TOUCH_BEGIN, 4, 868, 320); for(var k:int = 1; k <= 25; k++) { touch(TouchEvent.TOUCH_MOVE, 3, 268 + k * 11, 320); touch(TouchEvent.TOUCH_MOVE, 4, 868 - k * 11, 320); } touch(TouchEvent.TOUCH_END, 3, 543, 320); touch(TouchEvent.TOUCH_END, 4, 593, 320); }],
             [1500, function():void { shot("05-zoomed-out"); note("zoomed out: " + canvasInfo()); }]
+         ]);
+      }
+
+      /** Wide screens (test.sh with TEST_W=1422): menu, a level, the level zoomed out. */
+      public function scenario_wide() : Array
+      {
+         var fc1:Boolean = ShellBase.profile.id == "fc1";
+         return boot().concat([
+            [1500, function():void { shot("w1-menu"); if(fc1) Object(GameHost.game).loadLevel(1000); else fc2OpenLevel(2); }],
+            [7000, function():void { shot("w2-level"); note("arena: " + canvasInfo()); note(hudInfo()); }],
+            [100,  function():void { touch(TouchEvent.TOUCH_BEGIN, 3, 268, 320); touch(TouchEvent.TOUCH_BEGIN, 4, 868, 320); for(var k:int = 1; k <= 25; k++) { touch(TouchEvent.TOUCH_MOVE, 3, 268 + k * 11, 320); touch(TouchEvent.TOUCH_MOVE, 4, 868 - k * 11, 320); } touch(TouchEvent.TOUCH_END, 3, 543, 320); touch(TouchEvent.TOUCH_END, 4, 593, 320); }],
+            [1500, function():void { shot("w3-zoomed-out"); note("zoomed out: " + canvasInfo()); }]
          ]);
       }
 
@@ -544,6 +557,40 @@ package fcshell
          return "scale=" + c.scaleX.toFixed(3) + " x=" + c.x.toFixed(1) + " y=" + c.y.toFixed(1);
       }
 
+      /** The active arena's direct children (its HUD) with their class and bounds, in layout units. */
+      private function hudInfo() : String
+      {
+         var a:DisplayObjectContainer = GameHost.activeArena as DisplayObjectContainer;
+         if(a == null) return "hud: no arena";
+         var out:Array = [];
+         for(var i:int = 0; i < a.numChildren; i++)
+         {
+            var c:DisplayObject = a.getChildAt(i);
+            var r:Rectangle = c.getBounds(GameHost.game);
+            out.push(i + " " + getQualifiedClassName(c) + (c.visible ? "" : " (hidden)") + " at " + c.x.toFixed(0) + "," + c.y.toFixed(0) +
+               " bounds " + r.x.toFixed(0) + "," + r.y.toFixed(0) + " " + r.width.toFixed(0) + "x" + r.height.toFixed(0));
+         }
+         var nl:String = String.fromCharCode(10) + "  ";
+         // The game root's children and theirs (menuCanvas: menus, level, scene change).
+         var g:DisplayObjectContainer = GameHost.game as DisplayObjectContainer;
+         out.push("game root x=" + g.x);
+         for(i = 0; i < g.numChildren; i++)
+         {
+            var gc:DisplayObject = g.getChildAt(i);
+            out.push("root." + i + " " + getQualifiedClassName(gc) + " at " + gc.x.toFixed(0) + "," + gc.y.toFixed(0) + (gc.visible ? "" : " (hidden)"));
+            var gcc:DisplayObjectContainer = gc as DisplayObjectContainer;
+            for(var j:int = 0; gcc && j < gcc.numChildren; j++)
+            {
+               var o:DisplayObject = gcc.getChildAt(j);
+               var mc:MovieClip = o as MovieClip;
+               var b:Rectangle = o.getBounds(g);
+               out.push("  ." + j + " " + getQualifiedClassName(o) + (o.visible ? "" : " (hidden)") + " bounds " + b.x.toFixed(0) + "," + b.y.toFixed(0) + " " + b.width.toFixed(0) + "x" + b.height.toFixed(0) +
+                  (mc ? " frame " + mc.currentFrame + "/" + mc.totalFrames + " label " + mc.currentLabel + " playing " + mc.isPlaying : ""));
+            }
+         }
+         return "hud: arena at " + a.x + "," + a.y + nl + out.join(nl);
+      }
+
       internal function byName(n:String, root:DisplayObjectContainer = null) : DisplayObject
       {
          root = root || stage;
@@ -639,7 +686,7 @@ package fcshell
 
       internal function shot(name:String) : void
       {
-         var bd:BitmapData = new BitmapData(1136, 640, false, 0);
+         var bd:BitmapData = new BitmapData(stage.stageWidth, stage.stageHeight, false, 0);
          bd.draw(stage);
          write(name + ".png", bd.encode(bd.rect, new PNGEncoderOptions()));
       }

@@ -42,7 +42,7 @@ package fcshell
          this.isBlocked = isBlocked;
          for each(var b:IconButton in [undoButton, redoButton])
          {
-            b.x = 1136 - SIZE - 12;
+            b.x = WideView.hudRight - SIZE - 12;
             b.visible = false;
             b.addEventListener(MouseEvent.MOUSE_DOWN, function(e:MouseEvent):void { e.stopPropagation(); });
             overlay.addChildAt(b, 0);
@@ -58,6 +58,8 @@ package fcshell
          Hooks.on(stage, MouseEvent.MOUSE_UP, function(e:MouseEvent):void { pressing = false; }, true, int.MAX_VALUE);
          Hooks.on(stage, Event.DEACTIVATE, function(e:Event):void { pressing = false; });
          Hooks.on(stage, Event.ENTER_FRAME, onFrame);
+         // Keep the column at the screen's right edge (beyond 1136 on wide screens).
+         Hooks.on(Screen.events, Event.RESIZE, function(e:Event):void { undoButton.x = redoButton.x = WideView.hudRight - SIZE - 12; });
       }
 
       private function onFrame(e:Event) : void

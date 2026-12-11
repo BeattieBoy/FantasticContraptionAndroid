@@ -15,7 +15,7 @@ package fcshell
       public function ConfirmPanel(title:String, body:String, yesLabel:String, onYes:Function)
       {
          graphics.beginFill(0x000000, 0.45);
-         graphics.drawRect(0, 0, 1136, 640);
+         graphics.drawRect(Screen.left, Screen.top, Screen.right - Screen.left, Screen.bottom - Screen.top);
          graphics.endFill();
          var box:Sprite = new Sprite();
          box.x = 268;

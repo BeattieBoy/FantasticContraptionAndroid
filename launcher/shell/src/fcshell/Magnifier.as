@@ -11,6 +11,7 @@ package fcshell
    import flash.events.MouseEvent;
    import flash.filters.DropShadowFilter;
    import flash.geom.Matrix;
+   import flash.geom.Point;
    import flash.geom.Rectangle;
    import flash.system.ApplicationDomain;
    import flash.utils.getQualifiedClassName;
@@ -156,7 +157,9 @@ package fcshell
             return;
          }
          var m:Number = Settings.bubble;
-         var fx:Number = stage_.mouseX, fy:Number = stage_.mouseY;
+         // The finger in layout coordinates (the stage itself is in device pixels).
+         var f:Point = parent.globalToLocal(new Point(stage_.mouseX, stage_.mouseY));
+         var fx:Number = f.x, fy:Number = f.y;
          var mat:Matrix = new Matrix();
          mat.translate(-fx, -fy);
          mat.scale(m, m);
@@ -166,13 +169,13 @@ package fcshell
 
          // Above the finger; beside it if that would leave the screen.
          var bx:Number = fx, by:Number = fy - GAP - r;
-         if(by - r < 4)
+         if(by - r < Screen.top + 4)
          {
-            by = Math.max(r + 4, fy);
-            bx = fx < 1136 / 2 ? fx + GAP + r : fx - GAP - r;
+            by = Math.max(Screen.top + r + 4, fy);
+            bx = fx < (Screen.left + Screen.right) / 2 ? fx + GAP + r : fx - GAP - r;
          }
-         x = Math.max(r + 4, Math.min(1136 - r - 4, bx));
-         y = Math.max(r + 4, Math.min(640 - r - 4, by));
+         x = Math.max(Screen.left + r + 4, Math.min(Screen.right - r - 4, bx));
+         y = Math.max(Screen.top + r + 4, Math.min(Screen.bottom - r - 4, by));
          visible = true;
       }
    }

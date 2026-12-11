@@ -37,6 +37,11 @@ package fcshell
       /** The game's embedded font (name, and the class that embeds it, registered if needed). */
       public var fontName:String;
       public var fontClass:String;
+      /**
+       * The colours of the game's own sky gradient, drawn on its root (top, bottom); WideView
+       * extends it across wide screens. Null: the game's sky isn't widened (FC1, for now).
+       */
+      public var sky:Array;
       /** Name used for the exported backup zip and its folder. */
       public var title:String;
       public var saveFolderName:String;
@@ -75,6 +80,7 @@ package fcshell
          p.gameSwf = "games/fc2/FantasticContraption2.swf";
          p.settingsName = "fcshell_settings_fc2";
          p.musicDir = "games/fc2/music";
+         p.sky = [0xBFD7FF, 0x4A6DF5];   // Contraption(): [12572671, 4877813]
          p.rootClass = "Contraption";
          p.instanceStatic = "cInstance";
          p.viewW = 700;

@@ -4,7 +4,6 @@ package fcshell
    import flash.display.Stage;
    import flash.events.MouseEvent;
    import flash.geom.Point;
-   import flash.utils.getQualifiedClassName;
 
    /**
     * Pans/zooms the game's arena (Arena.arenaCanvas, a public Sprite) directly.
@@ -100,14 +99,19 @@ package fcshell
          }
       }
 
-      /** The game's MousePointer sprite (a direct child of the game root). */
+      /**
+       * The game's pointer sprite (a direct child of the game root): a MousePointer or one of
+       * its subclasses (DragPointer, MovePointer, BuildingPointer...), depending on the tool.
+       */
       private static function gamePointer() : DisplayObject
       {
          var g:Object = GameHost.game;
-         for(var i:int = 0; g && i < g.numChildren; i++)
+         var pointerClass:Class = GameHost.domain.hasDefinition("contraption.MousePointer") ?
+            GameHost.domain.getDefinition("contraption.MousePointer") as Class : null;
+         for(var i:int = 0; g && pointerClass && i < g.numChildren; i++)
          {
             var c:DisplayObject = g.getChildAt(i);
-            if(getQualifiedClassName(c) == "contraption::MousePointer")
+            if(c is pointerClass)
             {
                return c;
             }

@@ -3,6 +3,7 @@ package
    import fcshell.GameFiles;
    import fcshell.Log;
    import fcshell.SaveBackup;
+   import fcshell.Screen;
    import fcshell.Sha256;
    import fcshell.Zip;
    import fcshell.ui.IconButton;
@@ -74,8 +75,18 @@ package
             Log.write("applyPendingImport: " + e.getStackTrace());
          }
          Updater.cleanUp();
+         Screen.init(this);
          addChild(home);
          buildHome();
+         Screen.events.addEventListener(Event.RESIZE, function(e:Event):void
+         {
+            if(home.parent)
+            {
+               var msg:String = status ? status.text : "";
+               buildHome();
+               if(msg) say(msg);
+            }
+         });
          if(importMessage) say(importMessage);
          NativeApplication.nativeApplication.addEventListener(InvokeEvent.INVOKE, onInvoke);
       }
@@ -115,7 +126,7 @@ package
             var shotPath:String = args[i + 1];
             setTimeout(function():void
             {
-               var bd:BitmapData = new BitmapData(1136, 640, false, 0);
+               var bd:BitmapData = new BitmapData(stage.stageWidth, stage.stageHeight, false, 0);
                bd.draw(stage);
                SaveBackup.write(new File(shotPath), bd.encode(bd.rect, new PNGEncoderOptions()));
                NativeApplication.nativeApplication.exit(0);
@@ -205,7 +216,7 @@ package
          log.push("restored identical: " + same + " / missing or different: [" + diff.join(", ") + "]");
          log.push("status line: " + status.text);
          log.push("undo button shown: " + (home.getChildByName("undoImportButton") != null));
-         var bd:BitmapData = new BitmapData(1136, 640, false, 0);
+         var bd:BitmapData = new BitmapData(stage.stageWidth, stage.stageHeight, false, 0);
          bd.draw(stage);
          SaveBackup.write(out.resolvePath("home-saves.png"), bd.encode(bd.rect, new PNGEncoderOptions()));
          SaveBackup.write(out.resolvePath("result.txt"), stringBytes(log.join(String.fromCharCode(10))));
@@ -225,17 +236,19 @@ package
       {
          home.removeChildren();
          var m:Matrix = new Matrix();
-         m.createGradientBox(1136, 640, Math.PI / 2);
+         // Sky and hill across the whole screen, also beyond the 1136x640 layout on wide screens.
+         var L:Number = Screen.left, R:Number = Screen.right, T:Number = Screen.top, B:Number = Screen.bottom;
+         m.createGradientBox(R - L, B - T, Math.PI / 2, L, T);
          home.graphics.clear();
          home.graphics.beginGradientFill(GradientType.LINEAR, [0x8CCBFA, 0x4E9BE6], [1, 1], [0, 255], m);
-         home.graphics.drawRect(0, 0, 1136, 640);
+         home.graphics.drawRect(L, T, R - L, B - T);
          home.graphics.endFill();
          // Rolling hill.
          home.graphics.beginFill(0x3DBA3A);
-         home.graphics.moveTo(0, 560);
-         home.graphics.curveTo(568, 470, 1136, 560);
-         home.graphics.lineTo(1136, 640);
-         home.graphics.lineTo(0, 640);
+         home.graphics.moveTo(L, 560);
+         home.graphics.curveTo((L + R) / 2, 470, R, 560);
+         home.graphics.lineTo(R, B);
+         home.graphics.lineTo(L, B);
          home.graphics.endFill();
 
          var title:TextField = UI.text("Contraption Launcher", 38, 0xFFFFFF, false, true);
@@ -277,14 +290,14 @@ package
 
          var quit:PillButton = new PillButton("Quit", 120, 44);
          quit.name = "quitAppButton";
-         quit.x = 1136 - 120 - 24;
+         quit.x = Screen.right - 120 - 24;
          quit.y = 20;
          quit.addEventListener(MouseEvent.CLICK, function(e:MouseEvent):void { NativeApplication.nativeApplication.exit(0); });
          home.addChild(quit);
 
          var update:PillButton = new PillButton("Check for updates", 210, 44);
          update.name = "updateButton";
-         update.x = 24;
+         update.x = Screen.left + 24;
          update.y = 20;
          update.addEventListener(MouseEvent.CLICK, function(e:MouseEvent):void { checkForUpdates(); });
          home.addChild(update);
@@ -292,7 +305,7 @@ package
          var ver:TextField = UI.text("v" + appVersion, 13, 0xFFFFFF, false, true);
          ver.name = "versionLabel";
          ver.alpha = 0.8;
-         ver.x = 1136 - ver.width - 12;
+         ver.x = Screen.right - ver.width - 12;
          ver.y = 640 - ver.height - 8;
          home.addChild(ver);
 
@@ -650,7 +663,7 @@ package
       {
          dialog = new Sprite();
          dialog.graphics.beginFill(0, 0.45);
-         dialog.graphics.drawRect(0, 0, 1136, 640);
+         dialog.graphics.drawRect(Screen.left, Screen.top, Screen.right - Screen.left, Screen.bottom - Screen.top);
          dialog.graphics.endFill();
          var box:Sprite = new Sprite();
          box.x = 218;
@@ -785,7 +798,7 @@ package
             args = ["--selftest", out, scen];
             setTimeout(function():void
             {
-               var bd:BitmapData = new BitmapData(1136, 640, false, 0);
+               var bd:BitmapData = new BitmapData(stage.stageWidth, stage.stageHeight, false, 0);
                bd.draw(stage);
                new File(out).createDirectory();
                SaveBackup.write(new File(out).resolvePath("00-home-after-quit.png"), bd.encode(bd.rect, new PNGEncoderOptions()));

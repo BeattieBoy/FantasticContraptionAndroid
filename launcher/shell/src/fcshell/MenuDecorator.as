@@ -207,6 +207,7 @@ package fcshell
             gear.addEventListener(MouseEvent.MOUSE_DOWN, function(e:MouseEvent):void { e.stopPropagation(); });
             overlay.addChildAt(gear, 0);
          }
+         gear.x = WideView.hudRight - 52;
          gear.visible = !menuOpen && GameHost.activeArena != null;
       }
 
