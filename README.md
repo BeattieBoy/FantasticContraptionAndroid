@@ -20,6 +20,7 @@ Only the games' `.swf` files are required: `contraption1/Contraption.swf` and `c
 - Settings for toolbar size and magnifier
 - Export and import saves (to move them between devices or back them up)
 - Fantastic Contraption 1: offline downloads of player-made levels
+- **Check for updates** button: downloads the latest release from this repository and opens Android's installer (Android asks once to allow installing apps from the launcher)
 
 ## Building
 
@@ -37,6 +38,12 @@ bash launcher/test.sh fc2 fc2 --fresh   # desktop test; imports from "Game Files
 
 Scenarios for `test.sh` are in `launcher/shell/src/fcshell/SelfTest.as`.
 
-## Version
+## Releases and versions
 
 The version shown in the app is `versionLabel` in `launcher/app/ContraptionLauncher-android.xml`. Raise `versionNumber` there with every release too: Android uses it to accept updates.
+
+The in-app update check reads the latest release from the GitHub API (`launcher/shell/launcher/Updater.as`). It expects a release tag like `v0.6` (compared with `versionLabel`) with the APK attached as a `.apk` asset, and it only works while the repository is public.
+
+## License
+
+The launcher's code is under the [MIT License](LICENSE). The games are not part of this project and are not covered by it.

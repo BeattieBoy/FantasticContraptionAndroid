@@ -46,6 +46,7 @@ package
     * started. The game's Quit button shuts it down and comes back to this home screen.
     *
     * Test arguments (adl):  --import <folder>  --game fc1|fc2  [--selftest <out> <scenario>]
+    *                        --updatetest <release API url> <yes|no>
     */
    [SWF(width="1136", height="640", backgroundColor="#6FB6F2", frameRate="30")]
    public class FCLauncher extends Sprite
@@ -72,6 +73,7 @@ package
          {
             Log.write("applyPendingImport: " + e.getStackTrace());
          }
+         Updater.cleanUp();
          addChild(home);
          buildHome();
          if(importMessage) say(importMessage);
@@ -92,6 +94,19 @@ package
          if(i >= 0 && args.length > i + 1)
          {
             saveTest(args[i + 1]);
+            return;
+         }
+         i = args.indexOf("--updatetest");
+         if(i >= 0 && args.length > i + 2)
+         {
+            // --updatetest <latest-release API url or file url> <yes|no>: check, download if
+            // newer and answered yes (without opening the installer), log the outcome, exit.
+            Updater.apiUrl = args[i + 1];
+            checkForUpdates(args[i + 2] == "yes", function(result:String):void
+            {
+               Log.write("UPDATETEST " + result + " | status: " + status.text.replace(/\n/g, " "));
+               NativeApplication.nativeApplication.exit(0);
+            });
             return;
          }
          i = args.indexOf("--homeshot");
@@ -267,6 +282,13 @@ package
          quit.addEventListener(MouseEvent.CLICK, function(e:MouseEvent):void { NativeApplication.nativeApplication.exit(0); });
          home.addChild(quit);
 
+         var update:PillButton = new PillButton("Check for updates", 210, 44);
+         update.name = "updateButton";
+         update.x = 24;
+         update.y = 20;
+         update.addEventListener(MouseEvent.CLICK, function(e:MouseEvent):void { checkForUpdates(); });
+         home.addChild(update);
+
          var ver:TextField = UI.text("v" + appVersion, 13, 0xFFFFFF, false, true);
          ver.name = "versionLabel";
          ver.alpha = 0.8;
@@ -282,6 +304,92 @@ package
          {
             say("This launcher doesn't include the games. Copy the \"Fantastic Contraption Classic\" folder from your Steam\n" +
                "install (Steam: right-click the game > Manage > Browse local files) to this device, then tap Locate game folder.");
+         }
+      }
+
+      private var updating:Boolean;
+
+      /**
+       * Checks GitHub for a newer release; if there is one, offers to download it and opens
+       * Android's installer on it. autoAnswer (tests only): answer the offer without asking.
+       */
+      private function checkForUpdates(autoAnswer:* = undefined, installed:Function = null) : void
+      {
+         if(updating) return;
+         updating = true;
+         say("Checking for updates...");
+         Updater.check(appVersion, function(err:String, release:Object):void
+         {
+            if(err)
+            {
+               updating = false;
+               say("Couldn't check for updates: " + err + ".");
+               if(installed != null) installed("check failed: " + err);
+               return;
+            }
+            if(release == null)
+            {
+               updating = false;
+               say("You have the latest version (v" + appVersion + ").");
+               if(installed != null) installed("up to date");
+               return;
+            }
+            var go:Function = function(yes:Boolean):void
+            {
+               if(!yes)
+               {
+                  updating = false;
+                  say("Update to v" + release.version + " skipped.");
+                  if(installed != null) installed("declined");
+                  return;
+               }
+               say("Downloading v" + release.version + "...");
+               Updater.download(release, function(f:Number):void
+               {
+                  say("Downloading v" + release.version + "... " + Math.round(f * 100) + "%");
+               }, function(err:String, apk:File):void
+               {
+                  updating = false;
+                  if(err)
+                  {
+                     say("Couldn't download the update: " + err + ".");
+                     if(installed != null) installed("download failed: " + err);
+                     return;
+                  }
+                  Log.write("update downloaded: " + apk.nativePath + " (" + apk.size + " bytes)");
+                  if(installed != null)
+                  {
+                     installed("downloaded " + apk.name + " " + apk.size);
+                     return;
+                  }
+                  openInstaller(apk, release.version);
+               });
+            };
+            if(autoAnswer !== undefined)
+            {
+               go(Boolean(autoAnswer));
+               return;
+            }
+            say("");
+            ask("Version " + release.version + " is available (you have " + appVersion + ").\n\n" +
+               "Download it (about " + Math.max(1, Math.round(release.size / 1048576)) + " MB) and update?\n" +
+               "Your games and saves stay as they are.", go, "Update", "Not now");
+         });
+      }
+
+      private function openInstaller(apk:File, version:String) : void
+      {
+         try
+         {
+            apk.openWithDefaultApplication();
+            say("Opening the installer for v" + version + "... If Android asks, allow installing apps from\n" +
+               "Contraption Launcher, then tap Update.");
+         }
+         catch(e:Error)
+         {
+            Log.write("openInstaller: " + e.message);
+            say("Downloaded v" + version + ", but couldn't open the installer (" + e.message + ").\n" +
+               "Download it from " + Updater.RELEASES_PAGE + " instead.");
          }
       }
 

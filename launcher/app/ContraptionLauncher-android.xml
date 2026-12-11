@@ -17,8 +17,8 @@
 <application xmlns="http://ns.adobe.com/air/application/51.0">
 
 	<id>local.fclauncher.FantasticContraption1</id>
-	<versionNumber>3.2.0</versionNumber>
-	<versionLabel>0.5</versionLabel>
+	<versionNumber>3.3.0</versionNumber>
+	<versionLabel>0.6</versionLabel>
 	<supportedProfiles>mobileDevice</supportedProfiles>
 	<filename>ContraptionLauncher</filename>
 	<name>Contraption Launcher</name>
@@ -52,8 +52,19 @@
 				     pickers; newer versions grant access through the picker itself. -->
 				<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
 				<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29"/>
+				<!-- Update check (Updater.as): Android only lets this app open its package installer
+				     with this permission (the player still confirms each install). -->
+				<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
 				<!-- FC1's level server (fantasticcontraption.com) is plain HTTP. -->
-				<application android:usesCleartextTraffic="true"/>
+				<application android:usesCleartextTraffic="true">
+					<!-- AIR's own file provider, which File.openWithDefaultApplication() uses to hand a
+					     file (the downloaded update) to another app; ADT doesn't declare it itself.
+					     The authority must be <package>.air_file_provider (package = "air." + id). -->
+					<provider android:name="com.adobe.air.AIRFileProvider"
+						android:authorities="air.local.fclauncher.FantasticContraption1.air_file_provider"
+						android:exported="false"
+						android:grantUriPermissions="true"/>
+				</application>
 			</manifest>
 		]]></manifestAdditions>
 	</android>
